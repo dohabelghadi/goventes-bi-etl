@@ -1,0 +1,38 @@
+-- Full-snapshot SCD Type 2; source/staging must be complete and quiescent.
+SET NOCOUNT ON;
+SET ANSI_NULLS ON;
+SET ANSI_PADDING ON;
+SET ANSI_WARNINGS ON;
+SET ARITHABORT ON;
+SET CONCAT_NULL_YIELDS_NULL ON;
+SET QUOTED_IDENTIFIER ON;
+SET NUMERIC_ROUNDABORT OFF;
+
+SET XACT_ABORT ON;
+DECLARE @Now DATETIME2(7) = SYSUTCDATETIME();
+BEGIN TRY
+ BEGIN TRANSACTION;
+ IF (SELECT COUNT_BIG(*) FROM goventes.dbo.[order_header]) <> (SELECT COUNT_BIG(*) FROM GoVentes_STG.dbo.[order_header])
+     THROW 51001, 'Incomplete staging snapshot: order_header.', 1;
+
+ -- Close changed or deleted active versions.
+ UPDATE T
+ SET IsCurrent = 0, DateFinValidite = @Now
+ FROM GoVentes_DWH.dbo.[order_header] AS T WITH (UPDLOCK, HOLDLOCK)
+ LEFT JOIN GoVentes_STG.dbo.[order_header] AS S ON T.[ORDER_NUMBER] = S.[ORDER_NUMBER]
+ WHERE T.IsCurrent = 1 AND (S.[ORDER_NUMBER] IS NULL OR T.RowHash <> S.RowHash);
+
+ -- Insert new, changed or reappearing business keys.
+ INSERT INTO GoVentes_DWH.dbo.[order_header] ([ORDER_NUMBER], [RETAILER_NAME], [RETAILER_NAME_MB], [RETAILER_SITE_CODE], [RETAILER_CONTACT_CODE], [SALES_STAFF_CODE], [SALES_BRANCH_CODE], [ORDER_DATE], [ORDER_CLOSE_DATE], [ORDER_METHOD_CODE], RowHash, IsCurrent, DateDebutValidite, DateFinValidite, DateChargementETL)
+ SELECT S.[ORDER_NUMBER], S.[RETAILER_NAME], S.[RETAILER_NAME_MB], S.[RETAILER_SITE_CODE], S.[RETAILER_CONTACT_CODE], S.[SALES_STAFF_CODE], S.[SALES_BRANCH_CODE], S.[ORDER_DATE], S.[ORDER_CLOSE_DATE], S.[ORDER_METHOD_CODE], S.RowHash, 1, @Now, NULL, @Now
+ FROM GoVentes_STG.dbo.[order_header] AS S
+ WHERE NOT EXISTS (
+     SELECT 1 FROM GoVentes_DWH.dbo.[order_header] AS T WITH (UPDLOCK, HOLDLOCK)
+     WHERE T.[ORDER_NUMBER] = S.[ORDER_NUMBER] AND T.IsCurrent = 1
+ );
+ COMMIT TRANSACTION;
+END TRY
+BEGIN CATCH
+ IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+ THROW;
+END CATCH;

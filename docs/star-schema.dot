@@ -1,0 +1,33 @@
+digraph Star {
+ graph [rankdir=LR bgcolor="#F4F7FA" pad=.28 nodesep=.46 ranksep=.68 splines=polyline dpi=160 fontname="DejaVu Sans" fontsize=21 labelloc=t labeljust=l label="GOVENTES BI  |  Sales star schema\nCurrent-state dimensional model · one fact per order detail"];
+ node [shape=plain fontname="DejaVu Sans" fontsize=11];
+ edge [color="#51788B" fontcolor="#35596E" penwidth=1.7 arrowsize=.75 fontname="DejaVu Sans" fontsize=10];
+ branch [label=<
+ <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9" COLOR="#9DB7C6" BGCOLOR="#FFFFFF">
+ <TR><TD BGCOLOR="#183C50"><FONT COLOR="white"><B>DimBranch</B></FONT></TD></TR>
+ <TR><TD ALIGN="LEFT">PK  sk_Branch</TD></TR><TR><TD ALIGN="LEFT">UK  BRANCH_CODE</TD></TR><TR><TD ALIGN="LEFT">CITY · PROV_STATE</TD></TR><TR><TD ALIGN="LEFT">COUNTRY_CODE</TD></TR></TABLE>>];
+ product [label=<
+ <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9" COLOR="#9DB7C6" BGCOLOR="#FFFFFF">
+ <TR><TD BGCOLOR="#183C50"><FONT COLOR="white"><B>DimProduct</B></FONT></TD></TR>
+ <TR><TD ALIGN="LEFT">PK  sk_Product</TD></TR><TR><TD ALIGN="LEFT">UK  PRODUCT_NUMBER</TD></TR><TR><TD ALIGN="LEFT">TYPE · BRAND</TD></TR><TR><TD ALIGN="LEFT">PRODUCTION_COST · GROSS_MARGIN</TD></TR><TR><TD ALIGN="LEFT">PRODUCT_IMAGE</TD></TR></TABLE>>];
+ contact [label=<
+ <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9" COLOR="#9DB7C6" BGCOLOR="#FFFFFF">
+ <TR><TD BGCOLOR="#183C50"><FONT COLOR="white"><B>DimRetailerContact</B></FONT></TD></TR>
+ <TR><TD ALIGN="LEFT">PK  sk_RetailerContact</TD></TR><TR><TD ALIGN="LEFT">UK  RETAILER_CONTACT_CODE</TD></TR><TR><TD ALIGN="LEFT">FIRST_NAME · LAST_NAME</TD></TR><TR><TD ALIGN="LEFT">RETAILER_SITE_CODE · EMAIL</TD></TR></TABLE>>];
+ date [label=<
+ <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9" COLOR="#9DB7C6" BGCOLOR="#FFFFFF">
+ <TR><TD BGCOLOR="#183C50"><FONT COLOR="white"><B>DimDate</B></FONT></TD></TR>
+ <TR><TD ALIGN="LEFT">PK  sk_Date (YYYYMMDD)</TD></TR><TR><TD ALIGN="LEFT">UK  FullDateAlternateKey</TD></TR><TR><TD ALIGN="LEFT">Day · ISO week · Month</TD></TR><TR><TD ALIGN="LEFT">Quarter · Semester · Year</TD></TR><TR><TD ALIGN="LEFT">Fiscal quarter · year · semester</TD></TR></TABLE>>];
+ fact [label=<
+ <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9" COLOR="#8FB6AA" BGCOLOR="#E1F0EC">
+ <TR><TD BGCOLOR="#215D55"><FONT COLOR="white"><B>FactSales</B></FONT></TD></TR>
+ <TR><TD ALIGN="LEFT">PK  SaleID (BIGINT)</TD></TR><TR><TD ALIGN="LEFT">UK  ORDER_DETAIL_CODE</TD></TR><TR><TD ALIGN="LEFT">FK  sk_Branch · sk_Product</TD></TR><TR><TD ALIGN="LEFT">FK  sk_RetailerContact · sk_Date</TD></TR><TR><TD ALIGN="LEFT">ORDER_NUMBER · ORDER_DATE</TD></TR>
+ <TR><TD BGCOLOR="#BBDDD2" ALIGN="LEFT"><B>Measures</B></TD></TR><TR><TD ALIGN="LEFT">Quantity · UnitPrice · UnitSalePrice</TD></TR><TR><TD ALIGN="LEFT">TotalAmount · TotalCost · Margin</TD></TR>
+ <TR><TD ALIGN="LEFT"><FONT COLOR="#365D55">Unresolved FK → dimension key -1</FONT></TD></TR></TABLE>>];
+ {rank=same;branch;contact;}
+ {rank=same;product;date;}
+ branch->fact [label="1 : N"];
+ contact->fact [label="1 : N"];
+ fact->product [dir=back label="N : 1"];
+ fact->date [dir=back label="N : 1"];
+}

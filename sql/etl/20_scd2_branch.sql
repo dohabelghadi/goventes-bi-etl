@@ -1,0 +1,38 @@
+-- Full-snapshot SCD Type 2; source/staging must be complete and quiescent.
+SET NOCOUNT ON;
+SET ANSI_NULLS ON;
+SET ANSI_PADDING ON;
+SET ANSI_WARNINGS ON;
+SET ARITHABORT ON;
+SET CONCAT_NULL_YIELDS_NULL ON;
+SET QUOTED_IDENTIFIER ON;
+SET NUMERIC_ROUNDABORT OFF;
+
+SET XACT_ABORT ON;
+DECLARE @Now DATETIME2(7) = SYSUTCDATETIME();
+BEGIN TRY
+ BEGIN TRANSACTION;
+ IF (SELECT COUNT_BIG(*) FROM goventes.dbo.[branch]) <> (SELECT COUNT_BIG(*) FROM GoVentes_STG.dbo.[branch])
+     THROW 51001, 'Incomplete staging snapshot: branch.', 1;
+
+ -- Close changed or deleted active versions.
+ UPDATE T
+ SET IsCurrent = 0, DateFinValidite = @Now
+ FROM GoVentes_DWH.dbo.[branch] AS T WITH (UPDLOCK, HOLDLOCK)
+ LEFT JOIN GoVentes_STG.dbo.[branch] AS S ON T.[BRANCH_CODE] = S.[BRANCH_CODE]
+ WHERE T.IsCurrent = 1 AND (S.[BRANCH_CODE] IS NULL OR T.RowHash <> S.RowHash);
+
+ -- Insert new, changed or reappearing business keys.
+ INSERT INTO GoVentes_DWH.dbo.[branch] ([BRANCH_CODE], [ADDRESS1], [ADDRESS1_MB], [ADDRESS2], [ADDRESS2_MB], [CITY], [CITY_MB], [PROV_STATE], [PROV_STATE_MB], [POSTAL_ZONE], [COUNTRY_CODE], [ORGANIZATION_CODE], [WAREHOUSE_BRANCH_CODE], RowHash, IsCurrent, DateDebutValidite, DateFinValidite, DateChargementETL)
+ SELECT S.[BRANCH_CODE], S.[ADDRESS1], S.[ADDRESS1_MB], S.[ADDRESS2], S.[ADDRESS2_MB], S.[CITY], S.[CITY_MB], S.[PROV_STATE], S.[PROV_STATE_MB], S.[POSTAL_ZONE], S.[COUNTRY_CODE], S.[ORGANIZATION_CODE], S.[WAREHOUSE_BRANCH_CODE], S.RowHash, 1, @Now, NULL, @Now
+ FROM GoVentes_STG.dbo.[branch] AS S
+ WHERE NOT EXISTS (
+     SELECT 1 FROM GoVentes_DWH.dbo.[branch] AS T WITH (UPDLOCK, HOLDLOCK)
+     WHERE T.[BRANCH_CODE] = S.[BRANCH_CODE] AND T.IsCurrent = 1
+ );
+ COMMIT TRANSACTION;
+END TRY
+BEGIN CATCH
+ IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+ THROW;
+END CATCH;

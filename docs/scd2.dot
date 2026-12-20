@@ -1,0 +1,17 @@
+digraph SCD {
+ graph [rankdir=TB bgcolor="#F4F7FA" pad=.25 nodesep=.38 ranksep=.43 dpi=145 fontname="DejaVu Sans" fontsize=20 labelloc=t labeljust=l label="SCD TYPE 2  |  Full snapshot lifecycle"];
+ node [shape=box style="rounded,filled" fillcolor="#E7EFF5" color="#A7BAC6" fontname="DejaVu Sans" fontsize=12 margin=".18,.11" fontcolor="#183446"];
+ edge [color="#51788B" fontname="DejaVu Sans" fontsize=10 arrowsize=.7];
+ source [label="Staging snapshot\nBusiness key + SHA-256 RowHash"];
+ compare [shape=diamond style=filled fillcolor="#F8EFDC" label="Active version\nfor this key?"];
+ exists [shape=diamond style=filled fillcolor="#F8EFDC" label="Hash changed?"];
+ keep [label="No change\nKeep current version"];
+ close [label="Close current version\nIsCurrent = 0\nDateFinValidite = UTC now" fillcolor="#F5E7D7"];
+ new [label="Insert new active version\nIsCurrent = 1 · start = UTC now\nEnd = NULL" fillcolor="#DCEDE8"];
+ deleted [label="Active key absent from snapshot" fillcolor="#F5E7D7"];
+ end [label="History retained\nUnique filtered index ensures ≤ 1 active row per key" fillcolor="#DDEAF9"];
+ source->compare;compare->exists [label="yes"];compare->new [label="no / reappeared"];
+ exists->keep [label="no"];exists->close [label="yes"];close->new [label="changed only"];
+ source->deleted [constraint=false style=dashed];deleted->close [label="deleted: close only"];
+ keep->end;new->end;close->end [style=dashed label="deleted only"];
+}

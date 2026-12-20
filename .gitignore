@@ -1,0 +1,15 @@
+# Local build products and credentials
+.vs/
+bin/
+obj/
+*.user
+*.suo
+*.ispac
+*.bak
+*.mdf
+*.ldf
+*.log
+.env
+__pycache__/
+*.py[cod]
+outputs/

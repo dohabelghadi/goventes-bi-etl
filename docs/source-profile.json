@@ -1,0 +1,59 @@
+{
+  "scope": "Offline profiling of the supplied immutable SQL INSERT scripts; not a live SQL Server/SSIS execution.",
+  "rows": {
+    "branch": 29,
+    "product": 274,
+    "retailer_contact": 847,
+    "order_header": 53267,
+    "order_details": 446024
+  },
+  "unique_natural_keys": {
+    "branch": 29,
+    "product": 274,
+    "retailer_contact": 847,
+    "order_header": 53267,
+    "order_details": 446024
+  },
+  "total_source_rows": 500441,
+  "order_date_min": "2004-01-12",
+  "order_date_max": "2007-07-20",
+  "calendar_days_inclusive": 1286,
+  "orphan_lookups_by_order_line": {
+    "order_header": 0,
+    "product": 1,
+    "branch": 0,
+    "retailer_contact": 0,
+    "date": 0
+  },
+  "missing_monetary_inputs": 0,
+  "revenue": "4686784393.49",
+  "cost": "2761944772.89",
+  "margin": "1924839620.60",
+  "margin_pct": "41.07",
+  "annual_metrics": {
+    "2004": {
+      "lines": 84475,
+      "revenue": "914361428.36",
+      "cost": "546738893.87",
+      "margin": "367622534.49"
+    },
+    "2005": {
+      "lines": 119664,
+      "revenue": "1159195590.16",
+      "cost": "690511898.51",
+      "margin": "468683691.65"
+    },
+    "2006": {
+      "lines": 146413,
+      "revenue": "1495891100.90",
+      "cost": "872630528.43",
+      "margin": "623260572.47"
+    },
+    "2007": {
+      "lines": 95472,
+      "revenue": "1117336274.07",
+      "cost": "652063452.08",
+      "margin": "465272821.99"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+digraph GoVentes {
+ graph [rankdir=TB bgcolor="#F4F7FA" pad=.28 nodesep=.34 ranksep=.48 splines=polyline dpi=155 fontname="DejaVu Sans" fontsize=22 labelloc=t labeljust=l label="GOVENTES BI  |  End-to-end data platform\nSQL Server · SSIS orchestration · Historized warehouse · Sales datamart"];
+ node [shape=box style="rounded,filled" fontname="DejaVu Sans" fontsize=12 margin=".18,.12" color="#A9BDCA" fillcolor="#E7EFF5" fontcolor="#183446"];
+ edge [color="#51788B" penwidth=1.5 arrowsize=.75 fontname="DejaVu Sans" fontsize=10 fontcolor="#35596E"];
+ agent [label="SQL SERVER AGENT\nJOB_GoVentes_ETL · daily 08:00\nOptional job script (disabled by default)" fillcolor="#F4E9D9"];
+ ssis [label="SSISDB CATALOG\nGoVentes_BI / GoVentes_Staging_ETL / Package.dtsx\nExecution ID · messages · status · duration" fillcolor="#F4E9D9"];
+ {rank=same;agent;ssis;}
+ agent->ssis;
+ source [label="01  SOURCE  |  goventes\nbranch · product · retailer_contact\norder_header · order_details\n500,441 rows · 446,024 order lines" fillcolor="#E2EAF5"];
+ stage [label="02  STAGING  |  GoVentes_STG\nPurge_STG → Load_Staging (5 data flows)\nFull snapshot · source business keys\nSHA-256 row hash (JSON + explicit NULLs)" fillcolor="#E0EDF5"];
+ dwh [label="03  WAREHOUSE  |  GoVentes_DWH\nLoad_DataWarehouse (5 SQL tasks)\nSCD 2 · close changed/deleted versions\nInsert new/reappearing keys · 1 active version/key" fillcolor="#DCEDE8" color="#91B7AA"];
+ dim [label="04  DIMENSIONS  |  GoVentes_DM\nLoad_DM (4 SQL tasks)\nDimBranch · DimProduct · DimRetailerContact\nDimDate · current-state attributes · unknown members" fillcolor="#DCEDE8" color="#91B7AA"];
+ fact [label="05  FACT SALES  |  GoVentes_DM\nSQL_Load_FactSales · grain: ORDER_DETAIL_CODE\nLookup 4 surrogate keys · insert/update/delete snapshot\nQuantity · revenue · cost · margin" fillcolor="#DDEAF9" color="#9DB6D1"];
+ qa [label="RECONCILIATION\nSource ↔ STG ↔ active DWH counts\nRow hashes · unique fact key\nSource vs datamart amounts · unknowns" fillcolor="#F7ECD8" color="#D3B684"];
+ consume [label="ANALYTICS\nSSMS SQL queries / BI consumption\nSales, costs, margin by date, geography, product\nNo cube or dashboard claimed" fillcolor="#E5EFF3"];
+ {rank=same;qa;consume;}
+ ssis->source [style=invis];
+ ssis->stage [style=dashed label="starts pipeline" constraint=false];
+ source->stage [label="OLE DB"];
+ stage->dwh [label="complete snapshot"];
+ dwh->dim [label="IsCurrent = 1"];
+ dwh->fact [label="active order detail + header" constraint=false];
+ dim->fact [label="lookup dimensions"];
+ fact->qa;fact->consume;
+}
