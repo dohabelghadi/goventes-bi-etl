@@ -2,7 +2,7 @@
 
 ## Evidence and source scope
 
-The original archive contains the SSIS project, six SQL restore scripts in duplicate ZIP form, and three academic Word documents (report, SFD and STD). All three identify Doha Belghadi as the project author; no group authors were removed. The project owner confirmed permission to share the full training dataset. The public Markdown summaries and selected report screenshots replace redistribution of the original internal Word reports, which contain institution-specific diffusion information, local machine names and accounts. The original files remain unchanged outside this release.
+The original archive contains the SSIS project, six SQL restore scripts in duplicate ZIP form, and three academic Word documents (report, SFD and STD). All three identify Doha Belghadi as the project author; no group authors were removed. The project owner confirmed permission to share the full training dataset. The full original Word reports are now included as sanitized academic reference copies under [reports](../reports), alongside the public Markdown summaries. Local workstation/account identifiers were anonymized in text and selected screenshot labels. The internal-use classification is retained; authorization to redistribute institutional material must be confirmed before public publication. The source documents remain unchanged.
 
 The archive's SQL scripts have 500,441 rows over five tables. All natural keys are unique; one order detail refers to a product absent from the product table. Offline Decimal arithmetic matches the original Datamart revenue as reported (4,686,784,393.49). The live academic source total recorded later was 4,686,775,768.85 (difference 8,624.64), consistent with the report's diagnosis of updates since the snapshot. The offline profile is not the same as querying the later live database.
 
@@ -23,7 +23,7 @@ The archive's SQL scripts have 500,441 rows over five tables. All natural keys a
 
 ## Historical evidence versus new verification
 
-Historical report records 446,024 facts, 0 duplicate lines, and 4 consecutive scheduled successes under 30 seconds. The screenshots in README are from that original successful run, **not** the revised package. The new offline tests validate schema contracts, XML and SQL synchronization, stage mappings by field name, absence of the local machine/verifier metadata, control flow, and the full source profile. There is no SQL Server, Windows SSIS runtime or Visual Studio installation in this validation environment, so a fresh build and live execution remain unverified. The improved implementation has not been performance benchmarked.
+Historical report records 446,024 facts, 0 duplicate lines, and 4 consecutive successful executions under 30 seconds. The screenshots in README are from that original successful run, **not** the revised package. The new offline tests validate schema contracts, XML and SQL synchronization, stage mappings by field name, absence of the local machine/verifier metadata, control flow, and the full source profile. There is no SQL Server, Windows SSIS runtime or Visual Studio installation in this validation environment, so live execution remains unverified. The project owner independently built the revised Visual Studio project on 20 December 2026: 1 succeeded, 0 errors, 0 warnings. The improved implementation has not been performance benchmarked.
 
 ## Operational limitations
 

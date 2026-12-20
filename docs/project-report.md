@@ -8,7 +8,7 @@ Design a reproducible business intelligence pipeline for the GoVentes training d
 
 ## Implementation and recorded results
 
-The original academic project used five source tables, a full staging refresh, SCD2 processing of all five source tables and a four-dimension Datamart. The original report documented successful execution of SSIS tasks, deployment to SSISDB, and a daily 08:00 schedule.
+The full original French project report is included in [reports](../reports). The original academic project used five source tables, a full staging refresh, SCD2 processing of all five source tables and a four-dimension Datamart. The original report documented successful execution of SSIS tasks, deployment to SSISDB, and a daily 08:00 schedule.
 
 ![Original successful SSIS execution](images/ssis-success.png)
 
@@ -28,7 +28,7 @@ The 2007 interval ends in July; do not compare it to complete calendar years wit
 
 ## Portfolio edition
 
-Recreated SQL layer schemas, corrected SCD2 and current-state fact synchronization, fixed Unknown-member handling, sanitized project metadata, documented standalone SQL execution, added quality checks and operational scripts, and configured static CI. The original report/screenshot evidence concerns the original implementation, while the revised implementation needs SQL Server/SSIS runtime acceptance on a local development instance.
+Recreated SQL layer schemas, corrected SCD2 and current-state fact synchronization, fixed Unknown-member handling, sanitized project metadata, documented standalone SQL execution, added quality checks and operational scripts, and configured static CI. The original report/screenshot evidence concerns the original implementation, while the revised implementation needs SQL Server/SSIS runtime acceptance on a local development instance. The project owner successfully built the revised solution in Visual Studio on 20 December 2026 (1 succeeded, 0 errors, 0 warnings).
 
 ## Conclusion
 

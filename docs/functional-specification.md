@@ -4,7 +4,7 @@
 
 ## Purpose and scope
 
-Provide a decision-support database for analyzing sales, costs and margin from the five GoVentes commercial tables. Design the reporting layer at order-line grain; preserve successive source-row versions separately from the current analytical picture. This is the public portfolio summary of the academic project, not the original internal SFD.
+Provide a decision-support database for analyzing sales, costs and margin from the five GoVentes commercial tables. Design the reporting layer at order-line grain; preserve successive source-row versions separately from the current analytical picture. This is the public portfolio summary of the academic project, not the original internal SFD. The full original academic SFD is included in [reports](../reports) as an anonymized reference copy.
 
 ## Stakeholder questions
 

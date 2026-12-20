@@ -2,7 +2,7 @@
 
 **Author: Doha Belghadi**
 
-This public version documents the actual archived SSIS design and the reproducibility changes prepared for GitHub. The original internal technical report is not redistributed.
+This public version documents the actual archived SSIS design and the reproducibility changes prepared for GitHub. The original academic STD is included as an anonymized reference copy in [reports](../reports); it describes the earlier implementation.
 
 ## 1. Technology and deployment
 
